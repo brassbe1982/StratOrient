@@ -40,6 +40,5 @@ bibentry(
   address  = "Lyon, France",
   publisher = "IEEE",
   year     = "2025",
-  doi      = "10.1109/GCET68529.2025.11450624",
-  url      = "https://ieeexplore.ieee.org/document/11450624"
+  doi      = "10.1109/GCET68529.2025.11450624"
 )

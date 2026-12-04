@@ -58,7 +58,7 @@ so_cells(d, spec, by = "wb_region", small = 30)
 
 ## Data
 
-No WBES microdata are included. The data are available from <https://www.enterprisesurveys.org>; please cite
+No WBES microdata are included. The data are available from <https://www.enterprisesurveys.org/en/enterprisesurveys>; please cite
 them as "Source: World Bank Enterprise Surveys, http://www.enterprisesurveys.org".
 
 ## Citation

@@ -13,13 +13,16 @@ candidate that was never submitted.
 
 ## R CMD check results
 
-Local (`R CMD check --as-cran` on StratOrient_0.1.1.tar.gz, with
-`_R_CHECK_CRAN_INCOMING_REMOTE_=false` because the GitHub repository named in URL and
-BugReports does not exist yet):
+Local (`R CMD check --as-cran` on StratOrient_0.1.1.tar.gz, with the remote incoming
+checks on):
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
 
-Expected on win-builder: 1 NOTE, "New submission".
+* checking CRAN incoming feasibility ... NOTE
+  Maintainer: 'Ibrahim Niankara <Ibrahim.niankara@aau.ac.ae>'
+  New submission
+
+This is the first submission of the package.
 
 ## Timing
 
