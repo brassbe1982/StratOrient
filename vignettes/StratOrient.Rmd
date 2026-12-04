@@ -1,0 +1,119 @@
+---
+title: "Getting started: strategy indices, configurations and dominance"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started: strategy indices, configurations and dominance}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+StratOrient studies a firm's *strategic orientation* as a configuration of
+binary practices, and relates the configurations to firm performance. This
+vignette defines an index, builds its configurations, chooses an estimation
+design and compares the configurations descriptively. The data are
+`wbes_example`, a simulated extract with the layout of the World Bank Enterprise
+Surveys (WBES) Standardized Dataset; no survey microdata ship with the package.
+
+```{r}
+library(StratOrient)
+```
+
+## 1. Define an index
+
+An index has K binary components. Here, financial-access strategy (FIN):
+an account, an overdraft facility and a bank loan or line of credit. The loan
+item `k8` keeps its raw WBES coding (1 = yes, 2 = no); `so_build()` recodes it.
+
+```{r}
+fin <- so_index("FIN", c(ACC = "ChecAndORSavAccOwnshp", OVD = "OverDraftFacility",
+                         LOAN = "k8"))
+fin
+so_configurations(3)
+```
+
+Each firm belongs to one of the 2^K configurations, written `"ACC_OVD_LOAN"` in
+0/1 form, so `"1_0_1"` is an account and a loan without an overdraft.
+
+```{r}
+d <- so_build(wbes_outcomes(wbes_example), fin)
+table(d$FIN, useNA = "ifany")
+```
+
+A firm with any component missing, or an item that its survey did not ask, has
+no configuration (`NA`); see `vignette("wbes-workflow")`.
+
+## 2. Audit the cells and choose a design
+
+Effects are estimated against a baseline configuration. When almost every firm
+has one component (for example an account), the standard baseline `0_0_0` is
+too small, and an alternative baseline is better; when adoption is rare, the
+rare-adoption design pools sparse cells. `so_cells()` counts the firms in every
+cell, and `so_choose_design()` applies the package's design rules.
+
+```{r}
+cells <- so_cells(d, fin, by = "wb_region", small = 30)
+head(cells)
+so_choose_design(cells, fin)
+```
+
+Designs and contrasts can also be set by hand. The superadditivity contrast
+`tau_111 - tau_100 - tau_010 - tau_001` tests whether the three components are
+complements:
+
+```{r}
+so_design("alternative_baseline", baseline = "0_0_0", K = 3,
+          interaction = list(baseline = "1_0_0", arms = c("1_0_1", "1_1_0", "1_1_1")))
+so_contrast_superadditivity(3)
+```
+
+## 3. Compare configurations: weighted means and dominance
+
+`so_wmeans()` gives survey-weighted means of the outcomes by configuration, with
+Kish-adjusted standard errors. The dominance layer then ranks configurations
+across several outcomes at once.
+
+```{r}
+outs <- c("lnSales_usd", "sales_growth", "emp_growth")
+wm <- so_wmeans(d, fin, outs, weights = "wt_rs", small = 30)
+wm[, 1:6]
+dom <- so_dominance(wm)
+so_mds(dom)
+so_pareto(wm)$frontier
+so_cei(wm)$CEI
+```
+
+`so_mds()` gives the multidimensional dominance score (the share of pairwise
+outcome comparisons a configuration wins), `so_pareto()` the configurations
+that no other configuration beats on every outcome, and `so_cei()` an entropy-
+weighted composite. `so_pca()` and `so_network()` give the principal-component
+composite and dominance-network centrality. `so_dominance_tables()` builds all
+of them for several samples at once.
+
+## 4. Scores and typologies
+
+For a continuous measure of strategic intensity, `so_score()` returns a count,
+share, normalised, entropy or principal-component score, and `so_typology()`
+groups firms by their profile.
+
+```{r}
+tech <- so_index("TECH", c(RND = "RnDSpendgly", FLT = "ForgLicenTechUse",
+                           TRN = "formTraining"))
+summary(so_score(wbes_example, tech, "entropy"))
+```
+
+## Next steps
+
+* `vignette("wbes-workflow")`: preparing the WBES Standardized Dataset.
+* `vignette("causal-effects")`: doubly robust and double machine learning
+  effects of configurations, complementarity tests, sensitivity analysis and
+  report tables.
+* `vignette("replication")`: replicating the eight ECA-MENA strategy-index studies.
+
+The framework builds on Niankara (2024), *Journal of Open Innovation:
+Technology, Market, and Complexity* 10(3), 100354,
+doi:10.1016/j.joitmc.2024.100354. Run `citation("StratOrient")` for the full
+references.

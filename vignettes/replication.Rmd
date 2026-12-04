@@ -1,0 +1,106 @@
+---
+title: "Replicating the eight ECA-MENA strategy-index studies"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Replicating the eight ECA-MENA strategy-index studies}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Eight studies apply the configurational framework to the 2019-2020 WBES
+surveys of Europe and Central Asia (ECA) and the Middle East and North Africa
+(MENA), using the Green Economy module. StratOrient contains their
+specifications and reproduces their pipelines: samples, descriptive and
+dominance tables, and doubly robust and double machine learning effects.
+
+```{r}
+library(StratOrient)
+so_legacy_indices()[, c("index", "components", "design")]
+```
+
+The strategy domain of each index:
+
+```{r}
+idx <- so_legacy_indices()$index
+data.frame(index = idx,
+           domain = vapply(idx, function(i) so_legacy_index(i)$description, ""),
+           row.names = NULL)
+```
+
+## 1. Specifications
+
+Each specification records the components, the design (standard, alternative
+baseline or rare adoption), the outcomes, the contrasts and the estimator
+settings of the original study.
+
+```{r}
+fivi <- so_legacy_index("FIVI")
+fivi
+```
+
+## 2. Running a replication
+
+The studies use the World Bank's licensed microdata, which must be obtained
+from <https://www.enterprisesurveys.org/en/enterprisesurveys>. With the extract in a local folder:
+
+```{r, eval = FALSE}
+samples <- so_gem_samples("path/to/extract_folder")   # full sample, ECA, MENA
+sapply(samples, nrow)
+res <- so_replicate_legacy("FIVI", "path/to/extract_folder", out_dir = "FIVI_tables")
+res$dominance$mds
+```
+
+`so_replicate_legacy()` writes the tables in the original studies' layout. It is a
+thin wrapper around the general workflow, which works for any index:
+
+```{r, eval = FALSE}
+res <- so_pipeline(samples, fivi, outcomes = fivi$settings$outcomes)
+so_write_tables(res, "FIVI_tables")
+```
+
+## 3. Validating a replication
+
+`so_compare_tables()` compares two folders of tables cell by cell, with a
+tolerance. It reports each file as passing or failing, with the rows and values
+that differ, are missing or are extra.
+
+```{r, eval = FALSE}
+cmp <- so_compare_tables("FIVI_tables", "path/to/reference_tables", tol = 1e-8)
+table(cmp$status)
+```
+
+The runnable example below compares a folder with itself:
+
+```{r}
+spec <- so_index("FIN", c(ACC = "ChecAndORSavAccOwnshp", OVD = "OverDraftFacility",
+                          LOAN = "k8"))
+d <- so_build(wbes_outcomes(wbes_example), spec)
+d <- d[!is.na(d$FIN), ]; d$w <- d$wt_rs
+res <- so_pipeline(list(Full = d), spec, c("lnSales_usd", "sales_growth"),
+                   alt_weights = NULL, causal = FALSE)
+out <- file.path(tempdir(), "fin_tables")
+so_write_tables(res, out)
+so_compare_tables(out, out)[, c("file", "rows", "status")]
+```
+
+## 4. What the validation found
+
+Run on the same machine, the package reproduces the original analysis scripts
+exactly, for all eight studies and all their tables. Some values of the original studies
+differ slightly from both, because they were computed in a different software
+environment, where random-forest nuisance models and cross-fitting folds
+depend on library versions. The package's replication scripts
+(`system.file("replication", package = "StratOrient")`) record the reference
+runs used.
+
+## 5. From the studies to new analyses
+
+The original studies use one cross-section and the Green Economy module. For
+new work on all surveys of the Standardized Dataset, see
+`vignette("wbes-workflow")` for the data layer and `vignette("causal-effects")`
+for the estimators added since the studies: joint multi-arm AIPW, stacked
+learners, trimming, bootstrap standard errors and Oster bounds.

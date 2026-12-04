@@ -1,0 +1,180 @@
+---
+title: "Configuration effects, complementarity and sensitivity"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Configuration effects, complementarity and sensitivity}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This vignette estimates the effects of strategy configurations on performance
+and tests whether the components are complements. It uses `so_sim()`, which
+simulates firms with known effects, so every estimate can be checked against the
+truth. Fast linear learners keep the vignette quick; with real data use random
+forests (`so_learner_ranger()`) or a stacked learner.
+
+```{r}
+library(StratOrient)
+s <- so_sim(n = 3000, seed = 21)
+spec <- attr(s, "spec")
+truth <- so_truth(s, "all")
+truth[, c("configuration", "ATE_y")]
+attr(truth, "superadditivity")
+```
+
+The true effects are 0.30, 0.15 and 0.10 for each component alone, and the
+three together add a complementarity surplus of 0.20.
+
+## 1. Pairwise effects: DR and DML
+
+`so_ate()` estimates the effect of each configuration against the baseline on
+the subsample of firms in those two configurations. `method = "dr"` is the
+cross-fitted augmented inverse-probability (doubly robust) estimator;
+`method = "dml"` is double machine learning (partialling out).
+
+```{r}
+dr <- so_ate(s, spec, "y", method = "dr", learner = so_learner_lm())
+dml <- so_ate(s, spec, "y", method = "dml", learner = so_learner_lm())
+dr
+so_agreement(dr, dml)
+```
+
+Two standard errors are reported. `SE` treats the weights as fixed;
+`SE_design` adds the Kish design effect of unequal weights. The package's Monte
+Carlo study finds that `SE` understates the sampling variability when weights
+are unequal, so use `SE_design` for inference with survey weights.
+
+**Cluster by survey.** The World Bank Enterprise Surveys sample firms survey
+by survey (one economy and year at a time), so firms of the same survey share
+the sampling frame, the fieldwork and economy-wide shocks. `SE_design` treats
+firms as independent and misses this correlation. With `cluster = "survey"`,
+`so_ate()` and `so_ate_joint()` add `SE_cluster`, which sums the firm-level
+influence terms within clusters; `so_cluster_se()` adds it to an existing fit
+without re-estimating it. In the Standardized-Dataset application (231,270
+firms in 407 surveys), a survey-cluster bootstrap gave standard errors 1.16 to
+1.79 times `SE_design`, and `SE_cluster` was within 0.83 to 1.14 of the
+bootstrap. Report `SE_cluster` with WBES data. The simulated data here have no
+surveys, so the example clusters by country.
+
+```{r}
+dr <- so_cluster_se(dr, s, cluster = "country")
+dr$results[, c("config", "ATE", "SE_design", "SE_cluster")]
+```
+
+## 2. Complementarity
+
+`so_contrast_test()` tests linear contrasts of the effects. Because the
+arm-specific estimators share the baseline firms, the standard error is built
+from firm-level influence values.
+
+```{r}
+so_contrast_test(dr, so_contrast_superadditivity(3))[, c("outcome", "Surplus", "SE_design", "SE_cluster", "z_cluster")]
+```
+
+## 3. One population for all arms: joint AIPW
+
+Pairwise effects each refer to their own two-arm subsample, so a contrast mixes
+populations. `so_ate_joint()` estimates the mean potential outcome of every
+configuration on the same population (all firms), with a generalised
+propensity score (multinomial logit, or one-versus-rest probabilities from any
+learner), following Cattaneo (2010).
+
+```{r}
+jt <- so_ate_joint(s, spec, "y", learner = so_learner_lm())
+jt$means[, c("config", "mean", "SE_design")]
+so_contrast_test(jt, so_contrast_superadditivity(3))[, c("outcome", "Surplus", "SE_design")]
+```
+
+## 4. Flexible propensity scores, stacking and trimming
+
+The default DR propensity model is a logit. `ps_dr = "learner"` estimates it
+with the outcome learner instead. `so_learner_stack()` combines several
+learners with convex weights chosen by inner cross-validation, so the data can
+choose between a linear model and a forest. `trim` drops firms whose estimated
+propensity lies outside `[trim, 1 - trim]` (Crump et al., 2009); the estimates
+then refer to the population with overlap.
+
+```{r}
+st <- so_learner_stack(list(so_learner_lm(), so_learner_ranger(num.trees = 100L, max.depth = 0L)))
+st
+```
+
+```{r, eval = requireNamespace("ranger", quietly = TRUE)}
+fs <- so_ate(s, spec, "y", method = "dr", arms = c("1_0_0", "1_1_1"), learner = st,
+             ps_dr = "learner", trim = 0.05)
+fs$results
+```
+
+## 5. Bootstrap standard errors
+
+Influence-function standard errors can miss the variance from estimating the
+nuisance models when cells are small. `so_bootstrap()` re-runs the whole
+estimation on resampled firms, or resampled clusters such as surveys. Contrasts
+are bootstrapped too. Use `B = 199` or more in practice; the vignette uses 20.
+
+```{r}
+bt <- so_bootstrap(s, spec, "y", B = 20, method = "dr", learner = so_learner_lm(),
+                   arms = c("1_0_0", "0_1_0", "0_0_1", "1_1_1"),
+                   contrasts = list(Superadditivity = so_contrast_superadditivity(3)))
+bt$estimates
+```
+
+## 6. Sensitivity
+
+**Oster bounds.** `so_oster()` applies Oster's (2019) coefficient-stability
+bound. It compares the treatment coefficient and R-squared without and with
+the controls, and returns `beta_star`, the effect if unobserved confounders
+were as important as the observed ones (`delta = 1`) and the maximum R-squared
+were 1.3 times the controlled R-squared. `delta_zero` is the `delta` that would
+drive the effect to zero.
+
+```{r}
+so_oster(s, spec, "y", arms = c("1_0_0", "1_1_1"))
+```
+
+**E-values** (`so_evalue()`) give the strength of association an unmeasured
+confounder would need to explain an effect away. **Placebo outcomes**
+(`so_placebo()`) re-estimate effects on a pre-determined variable.
+**Overlap and balance** are checked with `so_overlap()` and `so_balance()`.
+
+```{r}
+so_placebo(s, spec, "x3", method = "dr", arms = "1_1_1", learner = so_learner_lm(),
+           controls = c("x1", "x2"))
+```
+
+## 7. Report tables
+
+`so_effects_table()` stacks fits into a long table with confidence limits, or a
+wide table with one formatted column per estimator (the layout of published
+tables). Each fit's cell shows `SE_cluster` when the fit has it and
+`SE_design` otherwise; `so_export_table()` writes CSV, LaTeX, Markdown, HTML or
+Word files, with a note naming the standard errors shown.
+
+```{r}
+tab <- so_effects_table(DR = dr, DML = dml, Joint = jt, wide = TRUE)
+tab
+f <- file.path(tempdir(), "effects.tex")
+so_export_table(tab, f, caption = "Effects of FIN configurations on y")
+cat(head(readLines(f), 8), sep = "\n")
+```
+
+## References
+
+* Cattaneo, M. D. (2010). Efficient semiparametric estimation of multi-valued
+  treatment effects under ignorability. *Journal of Econometrics*, 155(2),
+  138-154.
+* Chernozhukov, V., et al. (2018). Double/debiased machine learning for
+  treatment and structural parameters. *The Econometrics Journal*, 21(1),
+  C1-C68.
+* Crump, R. K., Hotz, V. J., Imbens, G. W., & Mitnik, O. A. (2009). Dealing
+  with limited overlap in estimation of average treatment effects.
+  *Biometrika*, 96(1), 187-199.
+* Oster, E. (2019). Unobservable selection and coefficient stability: Theory
+  and evidence. *Journal of Business & Economic Statistics*, 37(2), 187-204.
+* VanderWeele, T. J., & Ding, P. (2017). Sensitivity analysis in observational
+  research: Introducing the E-value. *Annals of Internal Medicine*, 167(4),
+  268-274.

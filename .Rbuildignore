@@ -1,0 +1,15 @@
+^\.github$
+^\.claude$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^tests/testthat/_problems$
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^PLUGIN_CONTRACT\.md$
+^inst/montecarlo/raw$
+^dev$
+^data-raw$
+^inst/montecarlo/mc_results$
+^doc$
+^Meta$

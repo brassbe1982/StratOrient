@@ -1,0 +1,16 @@
+.Rproj.user
+.Rhistory
+.RData
+.Rdata
+*.Rcheck/
+*.tar.gz
+tests/testthat/_problems/
+inst/montecarlo/raw/
+# never commit WBES microdata
+*.dta
+*.csv.gz
+ComprehData*
+WBES_ECA_MENA_datF*
+inst/montecarlo/mc_results/
+/doc/
+/Meta/

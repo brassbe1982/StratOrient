@@ -1,0 +1,132 @@
+---
+title: "Working with the WBES Standardized Dataset"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Working with the WBES Standardized Dataset}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The World Bank Enterprise Surveys (WBES) Standardized Dataset pools hundreds of
+country surveys (the package's survey table covers 471 surveys in 181
+economies). Pooling them raises four problems that StratOrient handles
+explicitly:
+
+1. **Items not asked.** Not every questionnaire asks every item. In treated
+   extracts, items that were not asked are often stored as "No", which makes
+   firms look as if they had not adopted a practice.
+2. **Imputed values.** Refusals and "don't know" answers are sometimes filled
+   in, for example with one median pooled across currencies.
+3. **Currencies.** Sales are in local currency units and must be converted to
+   US dollars at the exchange rate of each firm's fiscal year.
+4. **Weights.** Survey weights sum to each country's population of firms, so a
+   pooled analysis is dominated by large economies unless the weights are
+   rescaled.
+
+The runnable code below uses the simulated `wbes_example`. The WBES microdata
+are licensed by the World Bank and must be obtained from
+<https://www.enterprisesurveys.org/en/enterprisesurveys>; they are never distributed with the
+package.
+
+```{r}
+library(StratOrient)
+```
+
+## 1. Read and prepare
+
+`wbes_read_standardized()` reads a CSV, Stata or R file and adds `iso3`, `year`
+and a survey key (ISO3 plus year), which link each firm to the package's
+reference tables.
+
+```{r, eval = FALSE}
+cd <- wbes_read_standardized("path/to/standardized_dataset.csv")
+```
+
+```{r}
+head(wbes_example[, c("CNTname", "iso3", "year", "survey")])
+```
+
+## 2. Items not asked
+
+`wbes_availability` records, for every survey, whether each item was asked.
+`wbes_mask_not_asked()` sets values of items not asked to `NA`, and
+`wbes_coverage()` shows coverage across surveys.
+
+```{r}
+wbes_asked("ge7", iso3 = "KEN", year = c(2018, 2025))
+head(wbes_coverage(c("k6", "k7", "k8", "r2", "ge7")))
+d <- wbes_mask_not_asked(wbes_example, vars = c("PerfIndMonitorg", "C02Monitoring"))
+attr(d, "mask_report")
+```
+
+When the raw (untreated) file is available, `wbes_mask_imputed()` restores the
+missing values of refusals and "don't know" answers, and `wbes_join_raw()`
+adds raw items (for example `k8`, the loan item) to a treated extract.
+
+## 3. Currency conversion and outcomes
+
+`wbes_to_usd()` converts local-currency values using World Bank WDI rates
+(`fx_wdi`), a supplement for surveys that WDI lacks (`fx_supplement`) and
+survey-level corrections (`fx_survey_adjust`), and logs every conversion.
+
+```{r}
+u <- wbes_to_usd(wbes_example, vars = c("Sales", "Sales3"))
+head(attr(u, "fx_log"))
+```
+
+`wbes_outcomes()` builds the standard performance outcomes (log real sales in
+US dollars, real sales growth, labour productivity, employment growth,
+capacity utilisation), and `wbes_controls()` the standard controls.
+
+```{r}
+o <- wbes_controls(wbes_outcomes(wbes_example))
+summary(o[, c("lnSales_usd", "sales_growth", "emp_growth")])
+```
+
+## 4. One call: the analysis sample
+
+`wbes_analysis_sample()` runs all the steps (masking, raw joins, currency,
+outcomes, controls) and adds the weight `w`. By default `w` gives every
+country the same total weight, so that pooled estimates are not driven by the
+largest economies.
+
+```{r}
+a <- wbes_analysis_sample(wbes_example, verbose = FALSE)
+summary(a[, c("lnSales_usd", "sales_growth", "w")])
+```
+
+With the real data, pass the raw file to restore imputed values and join the
+raw items:
+
+```{r, eval = FALSE}
+raw <- wbes_read_standardized("path/to/raw_file.rda", prepare = FALSE)
+a <- wbes_analysis_sample(cd, raw = raw, join = c("k8", "wt"))
+```
+
+## 5. The index catalogue
+
+`so_catalogue()` lists ready-made indices for the Standardized Dataset, with
+the number of surveys that asked all their items.
+
+```{r}
+so_catalogue()[, c("index", "components", "surveys_all_asked", "first_year")]
+spec <- so_catalogue_index("S-FIN")
+dd <- so_build(a, spec)
+head(so_trends(dd, spec, by = "wb_region"))
+```
+
+## Practical notes
+
+* **Year comparisons need within-economy contrasts.** The set of economies
+  surveyed changes from year to year, so a pooled share by year mixes changes in
+  practices with changes in which economies were surveyed.
+* **Hypotheses about currency units** (for example a survey that reports sales
+  in thousands) are applied only with `wbes_to_usd(..., hypotheses = TRUE)`;
+  by default such surveys are left out of sales levels.
+* **Placebo checks.** `so_placebo()` re-estimates effects on a pre-determined
+  variable (for example start-up size). A large "effect" there signals
+  selection that the controls do not remove.

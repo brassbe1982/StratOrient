@@ -1,0 +1,49 @@
+Package: StratOrient
+Type: Package
+Title: Configurational Analysis of Firm Strategic Orientation and Performance
+Version: 0.1.1
+Authors@R: c(
+    person("Ibrahim", "Niankara", email = "Ibrahim.niankara@aau.ac.ae",
+           role = c("aut", "cre"), comment = c(ORCID = "0000-0001-7049-0859")),
+    person("BRASS Digital Lab", role = "fnd",
+           comment = "LLC registered in Burkina Faso, RCCM BF-OUA-01-2026-B13-02466; https://brassbe1982-bdlweb.share.connect.posit.cloud/"))
+Description: Tools to study firm strategic orientation as a configuration of
+    binary practices and to relate configurations to firm performance.
+    Builds indices with any number of components from survey items, masking
+    items that a survey did not ask, with a data layer for the World Bank
+    Enterprise Surveys (currency conversion, real growth, survey weights and
+    clusters). Ranks configurations with weighted descriptive statistics,
+    multidimensional dominance scores and Pareto frontiers, and estimates
+    configuration effects with cross-fitted doubly robust estimators, double
+    machine learning (Chernozhukov et al. 2018) <doi:10.1111/ectj.12097>,
+    joint multi-valued augmented inverse-probability weighting (Cattaneo
+    2010) <doi:10.1016/j.jeconom.2009.09.023>, stacked learners and
+    propensity trimming (Crump et al. 2009) <doi:10.1093/biomet/asn055>.
+    Complementarity is tested with influence-function contrasts; inference
+    uses design-based or survey-clustered standard errors and a survey
+    bootstrap, with overlap, balance and placebo diagnostics and
+    coefficient-stability bounds (Oster 2019)
+    <doi:10.1080/07350015.2016.1227711>. Includes the specifications of eight
+    strategy-index studies of Europe, Central Asia and the Middle East and
+    North Africa, and a simulator with the scripts and summaries of two Monte
+    Carlo studies. Developed in the Strategic Orientation Economics research
+    programme sponsored by BRASS Digital Lab, for the doctoral course
+    'Advanced Economics of Strategy' at Al Ain University; the framework
+    builds on Niankara (2024) <doi:10.1016/j.joitmc.2024.100354> and Niankara
+    et al. (2025) <doi:10.1109/GCET68529.2025.11450624>.
+URL: https://github.com/brassbe1982/StratOrient,
+    https://brassbe1982-bdlweb.share.connect.posit.cloud/research/,
+    https://brassbe1982.github.io/teaching.html,
+    https://brassbe1982-econstrategydba.share.connect.posit.cloud/
+BugReports: https://github.com/brassbe1982/StratOrient/issues
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: stats, tools, utils
+Suggests: countrycode, data.table, flextable, haven, igraph, knitr, nnet,
+    officer, ranger, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+LazyData: true
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

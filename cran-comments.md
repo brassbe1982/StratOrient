@@ -1,0 +1,40 @@
+## Submission
+
+This is the first submission of StratOrient (version 0.1.1). Version 0.1.0 was a release
+candidate that was never submitted.
+
+## Test environments
+
+* Local: Windows 11 x64, R 4.6.2 (2026-10-29 ucrt) — run 4 Dec 2026.
+* GitHub Actions (windows, macOS, ubuntu × release, devel, oldrel-1) — [not yet run: the
+  GitHub repository will be created after the maintainer's approval].
+* win-builder (R-devel and R-release) — [not yet run: needs the maintainer's approval].
+* macOS builder — [not yet run: needs the maintainer's approval].
+
+## R CMD check results
+
+Local (`R CMD check --as-cran` on StratOrient_0.1.1.tar.gz, with
+`_R_CHECK_CRAN_INCOMING_REMOTE_=false` because the GitHub repository named in URL and
+BugReports does not exist yet):
+
+0 errors | 0 warnings | 0 notes
+
+Expected on win-builder: 1 NOTE, "New submission".
+
+## Timing
+
+Examples 14 s (the longest, `so_bootstrap`, 6.5 s), examples with --run-donttest 15 s, tests
+38 s (CRAN mode). Long-running tests use `skip_on_cran()`; the full suite (545 expectations)
+passes with `NOT_CRAN = "true"`.
+
+## Other
+
+* No compiled code. Examples, tests and vignettes use one core and write only to `tempdir()`.
+* Suggested packages are used conditionally with `requireNamespace()`. The optional copula
+  model uses the author's 'TriCopula' package from GitHub; it is not in Suggests and is looked
+  up at run time only when installed.
+* No survey microdata are included; `wbes_example` is simulated.
+
+## Downstream dependencies
+
+None (first submission).

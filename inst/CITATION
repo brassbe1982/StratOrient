@@ -1,0 +1,45 @@
+pkg_ver <- if (!is.null(meta$Version)) meta$Version else "0.0.0.9000"
+
+bibentry(
+  bibtype  = "Manual",
+  key      = "StratOrient",
+  header   = "To cite the StratOrient software, please use:",
+  title    = paste0("StratOrient: ", meta$Title),
+  author   = person("Ibrahim", "Niankara"),
+  organization = "BRASS Digital Lab",
+  year     = "2026",
+  note     = paste("R package version", pkg_ver),
+  url      = "https://github.com/brassbe1982/StratOrient"
+)
+
+bibentry(
+  bibtype  = "Article",
+  key      = "Niankara2024JOITMC",
+  header   = "To cite the peer-reviewed strategic-orientation publication underlying StratOrient, please use:",
+  title    = "Evaluating the influence of digital strategy on the interplay between quality certification and sales performance using data science and machine learning algorithms",
+  author   = person("Ibrahim", "Niankara"),
+  journal  = "Journal of Open Innovation: Technology, Market, and Complexity",
+  volume   = "10",
+  number   = "3",
+  pages    = "100354",
+  year     = "2024",
+  issn     = "2199-8531",
+  doi      = "10.1016/j.joitmc.2024.100354",
+  url      = "https://www.sciencedirect.com/science/article/pii/S2199853124001483"
+)
+
+bibentry(
+  bibtype  = "InProceedings",
+  key      = "Niankara2025GCET",
+  header   = "To cite the peer-reviewed publication underlying the BRASS package series, please use:",
+  title    = "The Impact of Artificial Intelligence on Fresh Graduate Labor Demand: A Theoretical and Empirical Analysis with Industry and Firm Heterogeneity",
+  author   = c(person("Ibrahim", "Niankara"), person("Yahya", "Aljallad"),
+               person("Ons", "Soussi"), person("Kareem", "Maghrabi"),
+               person("Madheya", "Alkhyeli"), person("Sara", "Alghool")),
+  booktitle = "2025 Global Congress on Emerging Technologies (GCET)",
+  address  = "Lyon, France",
+  publisher = "IEEE",
+  year     = "2025",
+  doi      = "10.1109/GCET68529.2025.11450624",
+  url      = "https://ieeexplore.ieee.org/document/11450624"
+)
