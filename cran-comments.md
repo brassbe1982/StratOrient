@@ -6,11 +6,10 @@ candidate that was never submitted.
 ## Test environments
 
 * Local: Windows 11 x64, R 4.6.2 (2026-10-29 ucrt) — run 4 Dec 2026.
-* GitHub Actions (windows, macOS, ubuntu × release, devel, oldrel-1): 9/9 OK, 4 Dec 2026
-  (https://github.com/brassbe1982/StratOrient/actions).
+* GitHub Actions (windows-latest, macos-latest, ubuntu-latest × R release, devel and
+  oldrel-1): 9/9 OK, 4 Dec 2026 (https://github.com/brassbe1982/StratOrient/actions).
 * win-builder, R-devel (2026-11-17 r90926 ucrt): 1 NOTE (below), 4 Dec 2026.
-* win-builder, R-release — [to be run].
-* macOS builder (R-release) — [to be run].
+* win-builder, R-release (4.6.2): 1 NOTE (the same as R-devel), 4 Dec 2026.
 
 ## R CMD check results
 
@@ -25,7 +24,7 @@ checks on):
 
 This is the first submission of the package.
 
-win-builder (R-devel) gives the same NOTE and also lists possibly misspelled words in
+win-builder (R-devel and R-release) gives the same NOTE and also lists possibly misspelled words in
 DESCRIPTION: Ain, Cattaneo, Chernozhukov, Complementarity, Configurational, Crump, Niankara,
 Oster, al, et. These are spelled correctly: author names (Cattaneo, Chernozhukov, Crump,
 Oster, Niankara), "et al.", the place name Al Ain, and the technical terms "configurational"
