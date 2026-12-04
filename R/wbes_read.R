@@ -58,6 +58,9 @@ wbes_read_gem <- function(path, select = NULL, prepare = TRUE) {
   } else if (ext == "dta") {
     .need("haven", "to read Stata files")
     d <- as.data.frame(haven::zap_labels(haven::read_dta(path)))
+    ## haven >= 2.6.0 also attaches a "haven_meta" object to each column: drop it so
+    ## that the columns are plain vectors, as with earlier haven versions
+    d[] <- lapply(d, function(z) { attr(z, "haven_meta") <- NULL; z })
   } else {
     stop("Unsupported file type: .", ext, call. = FALSE)
   }

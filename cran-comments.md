@@ -6,8 +6,8 @@ candidate that was never submitted.
 ## Test environments
 
 * Local: Windows 11 x64, R 4.6.2 (2026-10-29 ucrt) — run 4 Dec 2026.
-* GitHub Actions (windows, macOS, ubuntu × release, devel, oldrel-1) — [not yet run: the
-  GitHub repository will be created after the maintainer's approval].
+* GitHub Actions (windows, macOS, ubuntu × release, devel, oldrel-1): 9/9 OK, 4 Dec 2026
+  (https://github.com/brassbe1982/StratOrient/actions).
 * win-builder (R-devel and R-release) — [not yet run: needs the maintainer's approval].
 * macOS builder — [not yet run: needs the maintainer's approval].
 
@@ -23,8 +23,9 @@ Expected on win-builder: 1 NOTE, "New submission".
 
 ## Timing
 
-Examples 14 s (the longest, `so_bootstrap`, 6.5 s), examples with --run-donttest 15 s, tests
-38 s (CRAN mode). Long-running tests use `skip_on_cran()`; the full suite (545 expectations)
+Examples 14-22 s in total depending on machine load; the slowest example, `so_bootstrap`
+(6.5-11 s), is in `\donttest{}`. Tests 38-46 s (CRAN mode). Long-running tests use
+`skip_on_cran()`; the full suite (548 expectations)
 passes with `NOT_CRAN = "true"`.
 
 ## Other

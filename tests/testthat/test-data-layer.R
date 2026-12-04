@@ -141,6 +141,17 @@ test_that("readers handle csv and rds", {
   expect_error(wbes_read_standardized(tempfile(fileext = ".csv")), "not found")
 })
 
+test_that("Stata files are read as plain columns", {
+  skip_if_not_installed("haven")
+  x <- wbes_example[1:6, c("CNTname", "year", "Sales")]
+  f <- tempfile(fileext = ".dta"); haven::write_dta(x, f)
+  d <- wbes_read_standardized(f)
+  expect_equal(nrow(d), 6L)
+  expect_equal(d$Sales, x$Sales, ignore_attr = TRUE)
+  ## no value labels and, with haven >= 2.6.0, no "haven_meta" objects
+  expect_false(any(vapply(d, function(z) !is.null(attr(z, "haven_meta")) || inherits(z, "haven_labelled"), TRUE)))
+})
+
 test_that("wbes_join_raw joins and recodes raw items", {
   raw <- data.frame(idstd = wbes_example$idstd[1:4], k8 = c(1, 2, -9, 1), wt = c(10, 20, 5, 8),
                     Sales = 1)

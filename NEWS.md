@@ -9,6 +9,9 @@ First CRAN submission. Adds inference for pairwise contrasts, clipping and few c
   joint AIPW where generalised propensities are clipped, the estimate for the
   clipped firms is the outcome model's extrapolation, and a larger `mtry`
   reduced that error in simulations.
+* `wbes_read_standardized()` and `wbes_read_gem()` return plain columns from
+  Stata files with 'haven' 2.6.0 or later, which attaches a `haven_meta`
+  object to every column.
 
 * New `so_gap_test()`: tests whether a contrast of pairwise effects (`so_ate()`)
   equals the same contrast of joint effects (`so_ate_joint()`), using the
