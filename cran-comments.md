@@ -10,6 +10,7 @@ candidate that was never submitted.
   oldrel-1): 9/9 OK, 4 Dec 2026 (https://github.com/brassbe1982/StratOrient/actions).
 * win-builder, R-devel (2026-11-17 r90926 ucrt): 1 NOTE (below), 4 Dec 2026.
 * win-builder, R-release (4.6.2): 1 NOTE (the same as R-devel), 4 Dec 2026.
+* macOS builder (r-release-macosx-arm64, R 4.6.1 Patched, macOS 26.6): Status OK, 4 Dec 2026.
 
 ## R CMD check results
 
