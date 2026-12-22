@@ -1,0 +1,39 @@
+url: https://brassbe1982.github.io/StratOrient/
+template:
+  bootstrap: 5
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+articles:
+- title: Guides
+  contents:
+  - wbes-workflow
+  - causal-effects
+  - replication
+reference:
+- title: Indices and configurations
+  contents: [so_index, so_design, so_build, so_configurations, so_cells, so_score, so_catalogue_index]
+- title: WBES data preparation
+  contents: [wbes_read_standardized, wbes_prepare, wbes_analysis_sample, wbes_join_raw, wbes_mask_not_asked, wbes_mask_imputed, wbes_to_usd, wbes_sales_growth, wbes_outcomes, wbes_design, wbes_iso3]
+- title: Description and dominance
+  contents: [so_describe, so_wmeans, so_trends, so_dominance, so_dominance_tables]
+- title: Configuration effects
+  contents: [so_ate, so_ate_joint, so_covariates, so_learner_ranger, so_copula]
+- title: Contrasts and complementarity
+  contents: [so_contrast_test, so_gap_test]
+- title: Survey and few-cluster inference
+  contents: [so_cluster_se, so_wild_cluster, so_bootstrap]
+- title: Diagnostics and sensitivity
+  contents: [so_overlap, so_evalue, so_oster]
+- title: Pipeline and tables
+  contents: [so_pipeline, so_effects_table, so_write_tables, so_stars, so_winsorize]
+- title: Replication of the ECA-MENA studies
+  contents: [so_legacy_index, so_gem_samples, so_replicate_legacy]
+- title: Simulation
+  contents: [so_sim]
+- title: Example data and WBES reference tables
+  contents: [wbes_example, wbes_items, wbes_derived, wbes_surveys, wbes_countries, wbes_availability]
+- title: Exchange rates and deflators
+  contents: [fx_wdi, fx_supplement, fx_survey_adjust, fx_gem_legacy, us_deflator]
+- title: Package
+  contents: [StratOrient-package]

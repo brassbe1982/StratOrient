@@ -13,14 +13,8 @@ Enterprise Surveys (WBES).
 It supports both the WBES Standardized Dataset (471 surveys, 181 economies, 2006–2026) and the 2019–2020
 ECA–MENA surveys with the Green Economy Module.
 
-**Status:** development version 0.0.0.9002. Implemented so far:
-
-- the data layer: item availability by survey wave, undoing imputation, currency conversion with
-  audited survey corrections, outcomes, controls, weights;
-- the index layer: any K-component index, design rules and contrasts, and the eight ECA–MENA
-  specifications.
-
-The analysis functions are being added.
+Start with `vignette("StratOrient")`. The documentation is at
+<https://brassbe1982.github.io/StratOrient/>, and `NEWS.md` lists what each release contains.
 
 ## Research programme and teaching
 
@@ -34,15 +28,17 @@ The analysis functions are being added.
   (0501750, QFEmirates Level 8), College of Business, Al Ain University.
 - **Platform.** The course's first deployed platform is
   [*Advanced Economics of Strategy – Analytics Platform v 4.0*](https://brassbe1982-econstrategydba.share.connect.posit.cloud/).
-  The companion package `StratOrientapp` will rebuild it on top of `StratOrient`, with maps from
+  The companion package [`StratOrientapp`](https://github.com/brassbe1982/StratOrientapp) is a Shiny
+  platform built on top of `StratOrient`, with maps from
   public-domain [Natural Earth](https://www.naturalearthdata.com) boundaries and copula models from
   [TriCopula](https://github.com/brassbe1982/TriCopula).
 
 ## Installation
 
 ```r
-# install.packages("remotes")
-remotes::install_github("brassbe1982/StratOrient")
+# Development version from GitHub
+# install.packages("pak")
+pak::pak("brassbe1982/StratOrient")
 ```
 
 ## A first look

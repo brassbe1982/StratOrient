@@ -13,3 +13,6 @@
 ^inst/montecarlo/mc_results$
 ^doc$
 ^Meta$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
