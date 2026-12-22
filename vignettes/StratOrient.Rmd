@@ -115,5 +115,5 @@ summary(so_score(wbes_example, tech, "entropy"))
 
 The framework builds on Niankara (2024), *Journal of Open Innovation:
 Technology, Market, and Complexity* 10(3), 100354,
-doi:10.1016/j.joitmc.2024.100354. Run `citation("StratOrient")` for the full
+<https://doi.org/10.1016/j.joitmc.2024.100354>. Run `citation("StratOrient")` for the full
 references.

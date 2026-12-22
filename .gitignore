@@ -14,3 +14,5 @@ WBES_ECA_MENA_datF*
 inst/montecarlo/mc_results/
 /doc/
 /Meta/
+# pkgdown output (published from the gh-pages branch)
+/docs/
